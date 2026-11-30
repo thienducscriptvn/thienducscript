@@ -1,0 +1,113 @@
+-- ThienDucScript | Steal An Egg
+-- Intro animation, then loads the user-provided script.
+-- Only run scripts from sources you trust.
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local CoreGui = game:GetService("CoreGui")
+
+local player = Players.LocalPlayer
+local guiParent = CoreGui
+
+pcall(function()
+    if gethui then
+        guiParent = gethui()
+    elseif player and player:FindFirstChildOfClass("PlayerGui") then
+        guiParent = player.PlayerGui
+    end
+end)
+
+-- Remove an older copy of this intro, if present.
+pcall(function()
+    local old = guiParent:FindFirstChild("ThienDucScriptIntro")
+    if old then old:Destroy() end
+end)
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "ThienDucScriptIntro"
+gui.IgnoreGuiInset = true
+gui.ResetOnSpawn = false
+gui.DisplayOrder = 999999
+gui.Parent = guiParent
+
+local background = Instance.new("Frame")
+background.Size = UDim2.fromScale(1, 1)
+background.BackgroundColor3 = Color3.fromRGB(8, 10, 20)
+background.BackgroundTransparency = 0.12
+background.BorderSizePixel = 0
+background.Parent = gui
+
+local gradient = Instance.new("UIGradient")
+gradient.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(12, 18, 42)),
+    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(35, 15, 65)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(8, 30, 48))
+})
+gradient.Rotation = 25
+gradient.Parent = background
+
+local title = Instance.new("TextLabel")
+title.Name = "Title"
+title.AnchorPoint = Vector2.new(0.5, 0.5)
+title.Position = UDim2.fromScale(0.5, 0.44)
+title.Size = UDim2.fromScale(0.9, 0.13)
+title.BackgroundTransparency = 1
+title.Text = "ThienDucScript"
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.TextTransparency = 1
+title.TextScaled = true
+title.Font = Enum.Font.GothamBlack
+title.Parent = background
+
+local titleStroke = Instance.new("UIStroke")
+titleStroke.Color = Color3.fromRGB(100, 190, 255)
+titleStroke.Thickness = 1.5
+titleStroke.Transparency = 1
+titleStroke.Parent = title
+
+local subtitle = Instance.new("TextLabel")
+subtitle.Name = "Subtitle"
+subtitle.AnchorPoint = Vector2.new(0.5, 0.5)
+subtitle.Position = UDim2.fromScale(0.5, 0.55)
+subtitle.Size = UDim2.fromScale(0.9, 0.07)
+subtitle.BackgroundTransparency = 1
+subtitle.Text = "bạn cần script vip đã có tôi"
+subtitle.TextColor3 = Color3.fromRGB(190, 210, 255)
+subtitle.TextTransparency = 1
+subtitle.TextScaled = true
+subtitle.Font = Enum.Font.GothamMedium
+subtitle.Parent = background
+
+-- Smooth entrance.
+local enterInfo = TweenInfo.new(1.1, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+TweenService:Create(title, enterInfo, {
+    TextTransparency = 0,
+    Position = UDim2.fromScale(0.5, 0.46)
+}):Play()
+TweenService:Create(titleStroke, enterInfo, {Transparency = 0.25}):Play()
+task.wait(0.35)
+TweenService:Create(subtitle, enterInfo, {TextTransparency = 0}):Play()
+
+-- Keep the title visible until 3 seconds, then fade out by 6 seconds.
+task.wait(2.65)
+local fadeInfo = TweenInfo.new(2.6, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
+TweenService:Create(title, fadeInfo, {TextTransparency = 1}):Play()
+TweenService:Create(titleStroke, fadeInfo, {Transparency = 1}):Play()
+TweenService:Create(subtitle, fadeInfo, {TextTransparency = 1}):Play()
+TweenService:Create(background, fadeInfo, {BackgroundTransparency = 1}):Play()
+task.wait(2.7)
+gui:Destroy()
+
+-- Load the requested script after the intro has disappeared.
+local url = "https://raw.githubusercontent.com/thuyngudot42-svg/Chilliv14/refs/heads/main/chilliv14-sonhuy1077.Lua"
+
+local success, err = pcall(function()
+    local source = game:HttpGet(url)
+    local chunk = loadstring(source)
+    assert(chunk, "Không thể biên dịch script tải về")
+    chunk()
+end)
+
+if not success then
+    warn("[ThienDucScript] Không thể tải/chạy script: " .. tostring(err))
+end
